@@ -69,6 +69,14 @@ Items decided during design that must not be forgotten during the build. Tick th
 - [x] body-parser <version> and fast-uri <version> installed before min-release-age (security fixes GHSA-27r3-jxmh-p828 high, GHSA-w74x-v6f9-j3xg and related moderate); registry signatures verified. Zod 4.6.7 (GHSA-mrhx-c7xc-m3w5) installed normally.
 - [x] npm override: effect 3.22.4, unscoped (its only consumer is @prisma/config) — GHSA-7589-6fvf-x4pw (ReDoS, high). No stable Prisma 7.x ships a fixed effect (7.10.1 pins 3.20.0; 7.11 only dev, 8.x only RC). Same major (3.x); validated by prisma generate, migrate deploy, drift check and 240 integration tests. A scoped override under @prisma/config was not applied by npm with an existing lock file. Remove the override when a stable Prisma 7.x ships effect > 3.22.0.
 
+## Dependency exceptions
+
+- [x] cross-spawn 7.1.2 installed before min-release-age (published 2026-11-29; GHSA-ghv9-86vm-4v8m critical and
+      GHSA-m6qr-m48x-3xhh, Windows command/argument injection in 7.0.x). Dev-only (jest, prisma), but development
+      runs on Windows. Decided by DDL on 2026-12-04 to unblock the required Dependency audit check. Same publisher
+      (satazor), no new dependencies, no install scripts; the lib/ diff against 7.0.6 was reviewed (batch-file
+      escaping, line breaks refused, % expansion, PATHEXT). Lockfile integrity matches the reviewed tarball.
+
 ## Task 10 — Crypto utilities
 
 - [ ] **Attachments task:** the AAD for encrypted files binds the attachment id (`aadFor('attachments.file', id)`);
