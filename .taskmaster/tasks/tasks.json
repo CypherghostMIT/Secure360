@@ -397,11 +397,12 @@
           "4",
           "7"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
         "complexity": 5,
         "recommendedSubtasks": 3,
-        "expansionPrompt": "Break down this task with a focus on implement zod validation middleware and tenant context middleware."
+        "expansionPrompt": "Break down this task with a focus on implement zod validation middleware and tenant context middleware.",
+        "updatedAt": "2026-12-04T21:08:09.000Z"
       },
       {
         "id": 9,
@@ -447,12 +448,12 @@
         "dependencies": [
           "10"
         ],
-        "status": "in-progress",
+        "status": "done",
         "subtasks": [],
         "complexity": 5,
         "recommendedSubtasks": 3,
         "expansionPrompt": "Break down this task with a focus on implement jwt authentication utilities with access/refresh token handling.",
-        "updatedAt": "2026-11-28T00:47:41.803Z"
+        "updatedAt": "2026-12-04T21:08:09.000Z"
       },
       {
         "id": 12,

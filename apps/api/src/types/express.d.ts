@@ -1,5 +1,6 @@
 import type { UserRole } from '@secure360/shared';
 import type { Logger } from 'pino';
+import type { TenantContext } from '../platform/db/tenant';
 
 declare global {
   namespace Express {
@@ -18,6 +19,10 @@ declare global {
         // still sends its usual generic response but skips the work.
         rateLimited?: boolean;
       };
+      // Parsed params, query and body, set by validate(); read them through validatedOf().
+      validated?: { params?: unknown; query?: unknown; body?: unknown };
+      // Frozen copy of the authenticated identity, set by tenantContext; read it through tenantOf().
+      tenant?: Readonly<TenantContext>;
       // Child logger bound to the request id, set by the request logger.
       log?: Logger;
     }

@@ -1,5 +1,6 @@
 import type { Prisma } from '../../../src/generated/prisma/client';
 import { createPrismaClient, type DbClient } from '../../../src/platform/db/prisma-client';
+import { withTenant as runWithTenant } from '../../../src/platform/db/tenant';
 import { type Connection, readConnectionUrl } from '../setup/env';
 import type { TenantContext } from '../setup/fixtures';
 
@@ -10,21 +11,13 @@ export function connectAs(connection: Connection): DbClient {
   return createPrismaClient(readConnectionUrl(connection));
 }
 
-/**
- * Same contract as the API's withTenant(): one transaction, context set with set_config(..., true) so it
- * disappears at COMMIT and never leaks to the next user of the pooled connection (L2 §7.4).
- */
-export async function withTenant<T>(
+/** The API's own withTenant(), so every RLS test also exercises the production code path. */
+export function withTenant<T>(
   db: DbClient,
   ctx: TenantContext,
   fn: (tx: Tx) => Promise<T>,
 ): Promise<T> {
-  return db.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT set_config('app.org_id', ${ctx.orgId}, true),
-                                set_config('app.user_id', ${ctx.userId}, true),
-                                set_config('app.role', ${ctx.role}, true)`;
-    return fn(tx);
-  });
+  return runWithTenant(db, ctx, fn);
 }
 
 class Rollback extends Error {}
