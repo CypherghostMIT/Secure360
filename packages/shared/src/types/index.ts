@@ -19,6 +19,10 @@ import type {
   RefreshInputSchema,
   ResetPasswordInputSchema,
   VerifyTotpInputSchema,
+  EnableTwoFactorInputSchema,
+  DisableTwoFactorInputSchema,
+  TwoFactorSetupResponseSchema,
+  TwoFactorStatusResponseSchema,
 } from '../schemas/auth.schema.js';
 import type {
   CursorPaginationQuerySchema,
@@ -65,6 +69,10 @@ export type CategoryGroup = z.infer<typeof CategoryGroupSchema>;
 
 export type LoginInput = z.infer<typeof LoginInputSchema>;
 export type VerifyTotpInput = z.infer<typeof VerifyTotpInputSchema>;
+export type EnableTwoFactorInput = z.infer<typeof EnableTwoFactorInputSchema>;
+export type DisableTwoFactorInput = z.infer<typeof DisableTwoFactorInputSchema>;
+export type TwoFactorSetupResponse = z.infer<typeof TwoFactorSetupResponseSchema>;
+export type TwoFactorStatusResponse = z.infer<typeof TwoFactorStatusResponseSchema>;
 export type RefreshInput = z.infer<typeof RefreshInputSchema>;
 export type ForgotPasswordInput = z.infer<typeof ForgotPasswordInputSchema>;
 export type ResetPasswordInput = z.infer<typeof ResetPasswordInputSchema>;

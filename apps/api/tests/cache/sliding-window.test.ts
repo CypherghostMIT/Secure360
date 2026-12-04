@@ -127,7 +127,7 @@ describe('applyWindow (sliding-window counter)', () => {
 });
 
 describe('policies (L2 Table 5)', () => {
-  it('defines the five application policies of Table 5 and the two 2FA policies of task 12', () => {
+  it('defines the five application policies of Table 5 and the 2FA (task 12) and password-confirm (task 15) policies', () => {
     expect(RATE_LIMIT_POLICIES).toEqual({
       loginFailed: {
         name: 'login.failed',
@@ -138,6 +138,13 @@ describe('policies (L2 Table 5)', () => {
       },
       mfaFailed: {
         name: 'mfa.failed',
+        limit: 5,
+        windowSeconds: 900,
+        blockSeconds: 900,
+        onExceed: 'lock',
+      },
+      passwordConfirmFailed: {
+        name: 'password.confirm_failed',
         limit: 5,
         windowSeconds: 900,
         blockSeconds: 900,

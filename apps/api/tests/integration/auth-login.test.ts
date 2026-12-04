@@ -85,8 +85,9 @@ beforeAll(async () => {
     rateLimitHmacKey: randomKey(),
     audit: createAuditRecorder(runTenant, logger),
     sessionVersionCache: { write: () => Promise.resolve() },
+    sessionState: { read: () => Promise.resolve('unavailable' as const) },
   });
-  http = createApp({ trustProxy: 0 }, { logger, routers: [auth.router] });
+  http = createApp({ trustProxy: 0 }, { logger, routers: auth.routers });
 });
 
 afterAll(async () => {

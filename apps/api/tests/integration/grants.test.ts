@@ -98,10 +98,13 @@ const EXPECTED_ROUTINE_GRANTS: Record<string, string[]> = {
   s360_app: [
     ...POLICY_HELPERS,
     'auth_accept_totp_step(p_user_id uuid, p_step bigint)',
+    'auth_disable_totp(p_user_id uuid)',
+    'auth_enable_totp(p_user_id uuid, p_step bigint)',
     'auth_find_user_by_email(p_email text)',
     'auth_find_user_by_id(p_user_id uuid)',
     'auth_record_login(p_user_id uuid)',
     'auth_rotate_refresh_token(p_token_hash bytea, p_new_id uuid, p_new_hash bytea)',
+    'auth_store_totp_secret(p_user_id uuid, p_secret_enc bytea)',
   ],
   s360_worker: POLICY_HELPERS,
 };

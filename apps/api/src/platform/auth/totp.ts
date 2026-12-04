@@ -1,4 +1,4 @@
-import { verifySync } from 'otplib';
+import { generateSecret, generateURI, verifySync } from 'otplib';
 
 // RFC 6238 defaults that every authenticator app uses: SHA-1, 6 digits, 30-second steps.
 export const TOTP_PERIOD_SECONDS = 30;
@@ -27,4 +27,18 @@ export function verifyTotpCode(
   });
   // verifySync is typed for HOTP and TOTP; only a TOTP result carries the time step.
   return result.valid && 'timeStep' in result ? result.timeStep : undefined;
+}
+
+const ISSUER = 'Secure360';
+
+/**
+ * A new TOTP secret and its otpauth:// URI for the authenticator app (RFC 6238 defaults). otplib draws the secret
+ * from the platform CSPRNG. The label is what the app shows next to the codes.
+ */
+export function createTotpEnrolment(label: string): { secret: string; otpauthUri: string } {
+  const secret = generateSecret();
+  return {
+    secret,
+    otpauthUri: generateURI({ issuer: ISSUER, label, secret, period: TOTP_PERIOD_SECONDS }),
+  };
 }
