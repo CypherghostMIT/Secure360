@@ -242,6 +242,7 @@ const EXPECTED_POLICIES: PolicyRow[] = [
     `(((requested_by = app_user_id()) OR app_is_staff()) AND (app_is_staff() OR (organization_id = app_org_id())))`,
   ],
   ['users', 'users_auth_lookup', 'SELECT', 's360_owner', `true`, null],
+  ['users', 'users_auth_update', 'UPDATE', 's360_owner', `true`, `true`],
   ['users', 'users_insert', 'INSERT', 'public', null, `(app_role() = 'ADMIN'::text)`],
   [
     'users',

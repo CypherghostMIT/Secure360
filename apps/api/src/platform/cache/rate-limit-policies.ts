@@ -33,6 +33,17 @@ export const RATE_LIMIT_POLICIES = {
     blockSeconds: 15 * 60,
     onExceed: 'lock',
   },
+  // 2FA codes per account (L2 §8.2): without it, a stolen password could request fresh MFA tokens and try the
+  // million codes. Same budget and lock as failed passwords.
+  mfaFailed: {
+    name: 'mfa.failed',
+    limit: 5,
+    windowSeconds: 15 * 60,
+    blockSeconds: 15 * 60,
+    onExceed: 'lock',
+  },
+  // An MFA token opens one session only (BUILD_CHECKLIST, task 11): consumed by jti on success, for its 5-minute life.
+  mfaTokenUsed: { name: 'mfa.used', limit: 1, windowSeconds: 5 * 60, onExceed: 'lock' },
   passwordForgot: { name: 'password.forgot', limit: 3, windowSeconds: 60 * 60, onExceed: 'flag' },
   apiUser: { name: 'api.user', limit: 120, windowSeconds: 60, onExceed: 'reject' },
   incidentCreate: {

@@ -4,8 +4,15 @@ import { createApp } from './app';
 import { ConfigError, loadConfig } from './config';
 import type { AppConfig } from './config';
 import { warmUpPasswordHashing } from './platform/crypto';
+import { createAuthModule } from './modules/auth';
+import { createAuditRecorder } from './platform/audit';
+import { createSessionVersionCache } from './platform/auth';
+import { MemoryRateLimitStore } from './platform/cache/memory-store';
 import { createRedisConnection, type RedisConnection } from './platform/cache/redis';
+import { RateLimiter } from './platform/cache/rate-limiter';
+import { RedisRateLimitStore } from './platform/cache/redis-store';
 import { createPrismaClient, type DbClient } from './platform/db/prisma-client';
+import { createTenantRunner } from './platform/db/tenant';
 import { createLogger, type Logger } from './platform/observability/logger';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -65,6 +72,27 @@ function registerShutdown(server: Server, resources: Resources, log: Logger): vo
   process.once('SIGINT', shutdown);
 }
 
+/** Feature modules and the shared services they need (Figure F04). */
+function createRouters(config: AppConfig, redis: RedisConnection, db: DbClient, logger: Logger) {
+  const limiter = new RateLimiter({
+    primary: new RedisRateLimitStore(redis.client),
+    fallback: new MemoryRateLimitStore(),
+    logger,
+  });
+  const runTenant = createTenantRunner(db);
+  const auth = createAuthModule({
+    repo: [db, runTenant],
+    limiter,
+    jwtKeyring: config.jwtSigning,
+    dataKeyring: config.dataEncryption,
+    rateLimitHmacKey: config.rateLimitHmacKey,
+    audit: createAuditRecorder(runTenant, logger),
+    sessionVersionCache: createSessionVersionCache(redis.client, logger),
+  });
+  // auth.loadSessionVersion goes to createAuthenticate() with the first authenticated routes (task 13).
+  return [auth.router];
+}
+
 function main(): void {
   const config = loadConfigOrExit();
   const logger = createLogger(config);
@@ -72,11 +100,12 @@ function main(): void {
   // The rate limiter's connection (task 9). Not awaited: while Redis is down the limiter falls back in-process.
   const redis = createRedisConnection(config.redisUrl, logger);
   void redis.connect();
-  // Connects lazily on the first query; owned here so shutdown can close it. Repositories receive it in their tasks.
+  // Connects lazily on the first query; owned here so shutdown can close it.
   const db = createPrismaClient(config.databaseUrl);
   // Dummy bcrypt hash for unknown-e-mail logins (L2 §8.2), computed before the first request needs it.
   void warmUpPasswordHashing().catch(() => log.error('password.warmup.failure'));
-  const server = createServer(createApp(config, { logger }));
+  const routers = createRouters(config, redis, db, logger);
+  const server = createServer(createApp(config, { logger, routers }));
   server.once('error', (error: NodeJS.ErrnoException) => {
     log.fatal({ err: { code: error.code } }, 'server.start.failure');
     process.exit(1);
