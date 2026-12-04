@@ -728,11 +728,12 @@
           "8",
           "9"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
         "complexity": 5,
         "recommendedSubtasks": 3,
-        "expansionPrompt": "Break down this task with a focus on implement audit logging service with fire-and-forget enqueue."
+        "expansionPrompt": "Break down this task with a focus on implement audit logging service with fire-and-forget enqueue.",
+        "updatedAt": "2026-12-04T21:14:17.000Z"
       },
       {
         "id": 17,
