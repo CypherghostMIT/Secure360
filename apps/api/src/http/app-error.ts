@@ -34,6 +34,7 @@ export const notFound = (): AppError => new AppError('NOT_FOUND');
 export const forbidden = (): AppError => new AppError('FORBIDDEN');
 export const conflict = (): AppError => new AppError('CONFLICT');
 export const unauthenticated = (): AppError => new AppError('UNAUTHENTICATED');
+export const tokenReuseDetected = (): AppError => new AppError('TOKEN_REUSE_DETECTED');
 
 export const validationError = (details: readonly ValidationIssue[]): AppError =>
   new AppError('VALIDATION_ERROR', { details });
