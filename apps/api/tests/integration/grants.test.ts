@@ -101,6 +101,7 @@ const EXPECTED_ROUTINE_GRANTS: Record<string, string[]> = {
     'auth_find_user_by_email(p_email text)',
     'auth_find_user_by_id(p_user_id uuid)',
     'auth_record_login(p_user_id uuid)',
+    'auth_rotate_refresh_token(p_token_hash bytea, p_new_id uuid, p_new_hash bytea)',
   ],
   s360_worker: POLICY_HELPERS,
 };

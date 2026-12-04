@@ -476,7 +476,7 @@
         "id": 13,
         "title": "Implement refresh token rotation with family reuse detection",
         "description": "Create refresh token endpoint with rotation on every use and family-based reuse detection that revokes entire token family. Implement dual delivery: JSON body for mobile clients and HttpOnly cookie for web dashboard (same-origin /api/v1). Requirements: BF01, Phase S5, L2 §8.2, L2 §4.4.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "12"
         ],
@@ -490,7 +490,7 @@
             "description": "Add a Prisma migration creating multiple SECURITY DEFINER functions for refresh token lifecycle: auth_find_refresh_token (lookup), auth_create_refresh_token (insert with DB-computed expires_at), auth_revoke_refresh_token, auth_mark_token_replaced, and auth_revoke_token_family.",
             "dependencies": [],
             "details": "Create new migration in apps/api/prisma/migrations. CRITICAL: auth_create_refresh_token MUST compute expires_at as `now() + interval '168 hours'` internally to avoid clock-skew failures against CHECK constraint chk_refresh_tokens_expires_at (init_schema line 583-584: `expires_at > created_at AND expires_at <= created_at + interval '168 hours'`). Since created_at is set by DB's now(), app-computed expires_at could violate the CHECK if clocks differ. The function returns the DB-computed expires_at so the app can include it in responses. All functions follow the auth_find_user_by_email pattern (rls_functions_grants lines 511-535): SQL language, STABLE/VOLATILE as appropriate, SECURITY DEFINER, fixed search_path (pg_catalog, public, pg_temp). Add owner policies (refresh_tokens_auth_lookup, refresh_tokens_auth_modify) for s360_owner since FORCE ROW LEVEL SECURITY is enabled. Grant EXECUTE only to s360_app.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test: verify auth_find_refresh_token returns correct row for valid hash and empty for invalid. Verify auth_create_refresh_token returns valid expires_at that satisfies CHECK constraint. Test with simulated clock skew (app time different from DB time). Integration test: call functions from s360_app role without setting RLS context variables. Security test: verify s360_worker, PUBLIC, and s360_metrics cannot execute the functions. Verify prosecdef=true and proconfig includes fixed search_path.",
             "parentId": "undefined"
           },
@@ -502,7 +502,7 @@
               1
             ],
             "details": "All methods use $queryRaw to call the SECURITY DEFINER functions without RLS context. findRefreshTokenByHash calls auth_find_refresh_token(bytea). createRefreshToken calls auth_create_refresh_token(uuid, uuid, uuid, uuid, bytea) and returns the expires_at value from the database - the app MUST NOT compute expires_at itself due to CHECK constraint clock-skew issues. revokeToken calls auth_revoke_refresh_token(uuid). revokeFamily calls auth_revoke_token_family(uuid) and returns count of revoked tokens. markAsReplaced calls auth_mark_token_replaced(uuid, uuid). Token hash is SHA-256 (32 bytes) stored as bytea per schema constraint chk_refresh_tokens_token_hash.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test each repository method with mock Prisma client; test findRefreshTokenByHash works without RLS context; test revokeFamily updates all family tokens; test markAsReplaced sets replaced_by correctly; test createRefreshToken returns valid Date object for expires_at.",
             "parentId": "undefined"
           },
@@ -512,7 +512,7 @@
             "description": "Install cookie-parser package and configure it in the Express app to enable reading cookies from requests.",
             "dependencies": [],
             "details": "Run npm install cookie-parser @types/cookie-parser in apps/api. Add cookieParser() middleware before auth routes in apps/api/src/app.ts. Ensure secure cookie settings match production requirements.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify cookies are correctly parsed in request handlers; test with integration tests that send cookies.",
             "parentId": "undefined"
           },
@@ -524,7 +524,7 @@
               3
             ],
             "details": "Implement isWebClient() checking Origin/Referer against config.webOrigin (from apps/api/src/config). setRefreshTokenCookie() sets HttpOnly, Secure, SameSite=Strict, Path=/api/v1/auth/refresh, maxAge=7d. clearRefreshTokenCookie() clears with same path. getRefreshToken() reads from cookie first, then body fallback.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test isWebClient with various Origin/Referer combinations; test cookie options are correctly set; test token extraction priority (cookie over body).",
             "parentId": "undefined"
           },
@@ -536,7 +536,7 @@
               2
             ],
             "details": "Call findRefreshTokenByHash (SECURITY DEFINER, no RLS context) to look up token. Verify expires_at and revoked_at. Detect reuse via replaced_by field: if non-null, the token was already rotated and this is a replay attack. On reuse, revoke entire family via revokeFamily. On valid refresh: generate new token with crypto.randomBytes(32).toString('base64url'), hash with SHA-256 to Buffer, call markAsReplaced on old token, createRefreshToken for new token in same family_id - the expires_at is computed by the database function and returned to include in response if needed. Fire audit events auth.refresh.success and auth.refresh.reuse_detected.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test with mocked repository; test reuse detection (replaced_by set) triggers family revocation; test audit events fire correctly; test new token inherits family_id; test expires_at from DB is propagated correctly.",
             "parentId": "undefined"
           },
@@ -548,7 +548,7 @@
               4
             ],
             "details": "Create csrfProtection middleware in auth module. Use isWebClient() to determine if validation is needed. Reject with AuthenticationError('CSRF_VALIDATION_FAILED') if header is missing or incorrect for web clients. Mobile clients bypass this check.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test web requests without header are rejected; test web requests with correct header pass; test mobile requests pass without header.",
             "parentId": "undefined"
           },
@@ -561,7 +561,7 @@
               5
             ],
             "details": "After successful authentication (non-2FA case), check isWebClient(). For web: call setRefreshTokenCookie(), return { accessToken } only. For mobile: return { accessToken, refreshToken }. Ensure existing login logic and audit events remain intact.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test web login sets cookie and omits refreshToken from body; test mobile login includes refreshToken in body; test cookie attributes are correct.",
             "parentId": "undefined"
           },
@@ -574,7 +574,7 @@
               5
             ],
             "details": "After successful 2FA verification, check isWebClient(). For web: call setRefreshTokenCookie(), return { accessToken } only. For mobile: return { accessToken, refreshToken }. Maintain existing 2FA validation and audit logic.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test web 2FA verification sets cookie and omits refreshToken from body; test mobile 2FA returns refreshToken in body.",
             "parentId": "undefined"
           },
@@ -589,7 +589,7 @@
               8
             ],
             "details": "Apply csrfProtection middleware. Use getRefreshToken() to extract token. Call authService.refresh() which uses findRefreshTokenByHash (SECURITY DEFINER, no RLS context needed). For web clients: setRefreshTokenCookie(newToken), return { accessToken }. For mobile: return { accessToken, refreshToken }. Apply rate limiting per L2 Table 5.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test web refresh reads from cookie and sets new cookie; test mobile refresh reads from body and returns in body; test CSRF protection enforced for web; test rate limiting applied; test works without prior RLS context (pre-auth).",
             "parentId": "undefined"
           },
@@ -601,7 +601,7 @@
               4
             ],
             "details": "After revoking the refresh token, check isWebClient(). If web client, call clearRefreshTokenCookie(res). Ensure token revocation still happens for all client types.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test web logout clears cookie; test mobile logout doesn't send Set-Cookie header; test token is revoked in both cases.",
             "parentId": "undefined"
           },
@@ -614,7 +614,7 @@
               10
             ],
             "details": "Test SECURITY DEFINER functions: verify auth_find_refresh_token works without RLS context, returns correct fields, handles missing tokens. Test auth_create_refresh_token: verify expires_at is computed by database (now() + 168 hours), verify CHECK constraint is satisfied regardless of app clock offset, verify returned expires_at matches database computation. Test login, verify-2fa, refresh, and logout for both client types. Verify cookie attributes (HttpOnly, Secure, SameSite, Path, Max-Age). Test CSRF protection. Test reuse detection (replaced_by check) works across client types. Test rotation maintains family_id. Use Supertest with cookie jar support. Place tests in apps/api/tests/integration/auth/.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Run full integration test suite covering all paths; verify coverage reaches 80% for auth module; specifically test pre-auth scenarios where no RLS context exists; verify clock-skew resilience by checking expires_at is always database-computed.",
             "parentId": "undefined"
           }

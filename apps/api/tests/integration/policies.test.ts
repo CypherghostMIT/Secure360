@@ -209,6 +209,7 @@ const EXPECTED_POLICIES: PolicyRow[] = [
     `(user_id = app_user_id())`,
     `(user_id = app_user_id())`,
   ],
+  ['refresh_tokens', 'refresh_tokens_auth', 'ALL', 's360_owner', `true`, `true`],
   [
     'refresh_tokens',
     'refresh_tokens_own',
