@@ -103,6 +103,7 @@ const login = (email: string, password = PASSWORD) =>
 const sessionOf = (body: unknown) => successResponse(SessionResponseSchema).parse(body).data;
 const errorCodeOf = (body: unknown) => ErrorResponseSchema.parse(body).error.code;
 const totpCode = () => generateSync({ secret: totpSecret });
+const currentStep = () => BigInt(Math.floor(Date.now() / 1000 / 30));
 
 async function waitForAudit(action: string, userId: string) {
   for (let i = 0; i < 50; i += 1) {
@@ -171,7 +172,10 @@ describe('POST /v1/auth/verify-2fa (task 12)', () => {
   }
 
   it('turns the MFA token and a valid code into a session, then refuses the replayed code', async () => {
+    // The stored step is the one the code was made in, which may already be the previous step when checked.
+    const stepBefore = currentStep();
     const code = totpCode();
+    const codeSteps = [stepBefore, currentStep()];
     const res = await request(http)
       .post('/v1/auth/verify-2fa')
       .set('Authorization', `Bearer ${await mfaToken()}`)
@@ -183,7 +187,7 @@ describe('POST /v1/auth/verify-2fa (task 12)', () => {
       where: { id: TWO_FA.id },
       select: { totpLastStep: true },
     });
-    expect(user?.totpLastStep).toBe(BigInt(Math.floor(Date.now() / 1000 / 30)));
+    expect(codeSteps).toContain(user?.totpLastStep);
 
     const replay = await request(http)
       .post('/v1/auth/verify-2fa')
