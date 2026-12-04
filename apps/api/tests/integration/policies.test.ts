@@ -201,6 +201,7 @@ const EXPECTED_POLICIES: PolicyRow[] = [
   ],
   ['outbox_events', 'outbox_events_worker_select', 'SELECT', 's360_worker', `true`, null],
   ['outbox_events', 'outbox_events_worker_update', 'UPDATE', 's360_worker', `true`, `true`],
+  ['password_reset_tokens', 'password_reset_tokens_auth', 'ALL', 's360_owner', `true`, `true`],
   [
     'password_reset_tokens',
     'password_reset_tokens_own',

@@ -28,6 +28,8 @@ function setup(kind: RotationOutcome['kind']) {
   const calls = {
     rotate: [] as { hash: Buffer; nextHash: Buffer }[],
     reuse: [] as AuditActor[],
+    denied: [] as [string, number][],
+    deleted: [] as Buffer[],
     audits: [] as AuditEvent[],
     cache: [] as [string, number][],
   };
@@ -46,6 +48,13 @@ function setup(kind: RotationOutcome['kind']) {
     jwtKeyring,
     audit: (_actor, event) => calls.audits.push(event),
     sessionVersionCache: { write: (id, sv) => (calls.cache.push([id, sv]), Promise.resolve()) },
+    denyList: { deny: (jti, s) => (calls.denied.push([jti, s]), Promise.resolve()) },
+    sessions: {
+      deleteRefreshFamily: (_t, hash) => (
+        calls.deleted.push(Buffer.from(hash)),
+        Promise.resolve(1)
+      ),
+    },
     now: () => nowMs,
   });
   return { service, calls, jwtKeyring, nowMs };
@@ -94,5 +103,23 @@ describe('RefreshService.refresh (task 13)', () => {
       },
     ]);
     expect(calls.audits).toEqual([]);
+  });
+
+  it('logout deletes the family of the presented token and deny-lists the access token for its hour', async () => {
+    const { service, calls } = setup('rotated');
+    const tenant = { orgId: owner.organizationId, userId: owner.userId, role: owner.role };
+
+    await service.logout(tenant, 'jti-1', OLD_TOKEN, meta);
+    await service.logout(tenant, 'jti-2', undefined, meta);
+
+    expect(calls.deleted).toEqual([hashToken(OLD_TOKEN)]);
+    expect(calls.denied).toEqual([
+      ['jti-1', 3600],
+      ['jti-2', 3600],
+    ]);
+    expect(calls.audits.map((e) => e.action)).toEqual([
+      'auth.logout.success',
+      'auth.logout.success',
+    ]);
   });
 });

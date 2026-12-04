@@ -2,11 +2,14 @@ import { tokenReuseDetected, unauthenticated } from '../../http/app-error';
 import type { AuditActor, AuditRecorder } from '../../platform/audit';
 import {
   ACCESS_TOKEN_TTL_SECONDS,
+  type DenyList,
   type SessionVersionCache,
   signAccessToken,
 } from '../../platform/auth';
 import { generateOpaqueToken, hashToken, type Keyring, newId } from '../../platform/crypto';
+import type { TenantContext } from '../../platform/db/tenant';
 import type { IssuedSession, RequestMeta } from './auth.service';
+import type { PasswordRepository } from './password.repository';
 import type { RefreshRepository, TokenOwner } from './refresh.repository';
 
 export interface RefreshServiceDeps {
@@ -14,6 +17,8 @@ export interface RefreshServiceDeps {
   readonly jwtKeyring: Keyring;
   readonly audit: AuditRecorder;
   readonly sessionVersionCache: SessionVersionCache;
+  readonly denyList: DenyList;
+  readonly sessions: Pick<PasswordRepository, 'deleteRefreshFamily'>;
   readonly now?: () => number;
 }
 
@@ -65,5 +70,25 @@ export class RefreshService {
       expiresIn: ACCESS_TOKEN_TTL_SECONDS,
       mustChangePassword: owner.mustChangePassword,
     };
+  }
+
+  /**
+   * Ends this device's session: the refresh family of the presented token (if any) is deleted, and the access token
+   * that made the call is deny-listed for the rest of its life. Other devices stay signed in.
+   */
+  async logout(
+    tenant: TenantContext,
+    accessTokenId: string,
+    refreshToken: string | undefined,
+    meta: RequestMeta,
+  ): Promise<void> {
+    if (refreshToken !== undefined) {
+      await this.deps.sessions.deleteRefreshFamily(tenant, hashToken(refreshToken));
+    }
+    await this.deps.denyList.deny(accessTokenId, ACCESS_TOKEN_TTL_SECONDS);
+    this.deps.audit(
+      { tenant, requestId: meta.requestId, ...(meta.ip !== undefined && { ip: meta.ip }) },
+      { action: 'auth.logout.success', entity: 'user', entityId: tenant.userId },
+    );
   }
 }

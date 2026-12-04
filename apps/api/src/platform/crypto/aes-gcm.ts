@@ -39,7 +39,8 @@ export class DecryptionError extends Error {
 }
 
 /** Encrypted fields and the row they belong to. Add a field here before encrypting a new kind of data. */
-export type EncryptedField = 'users.totp_secret' | 'attachments.file';
+// outbox_events.reset_token: the password-reset link token, carried encrypted in the e-mail event (task 14).
+export type EncryptedField = 'users.totp_secret' | 'attachments.file' | 'outbox_events.reset_token';
 
 declare const aadBrand: unique symbol;
 

@@ -6,7 +6,12 @@ import type { AppConfig } from './config';
 import { warmUpPasswordHashing } from './platform/crypto';
 import { createAuthModule } from './modules/auth';
 import { createAuditRecorder } from './platform/audit';
-import { createSessionVersionCache, RedisSessionStateReader } from './platform/auth';
+import {
+  createDenyList,
+  createSessionVersionCache,
+  loadCommonPasswords,
+  RedisSessionStateReader,
+} from './platform/auth';
 import { MemoryRateLimitStore } from './platform/cache/memory-store';
 import { createRedisConnection, type RedisConnection } from './platform/cache/redis';
 import { RateLimiter } from './platform/cache/rate-limiter';
@@ -89,6 +94,9 @@ function createRouters(config: AppConfig, redis: RedisConnection, db: DbClient, 
     audit: createAuditRecorder(runTenant, logger),
     sessionVersionCache: createSessionVersionCache(redis.client, logger),
     sessionState: new RedisSessionStateReader(redis.client, logger),
+    denyList: createDenyList(redis.client, logger),
+    // Read once at start: a missing list stops the server instead of silently accepting every password.
+    commonPasswords: loadCommonPasswords(),
   });
   // Later modules mount auth.authenticate and auth.userRateLimit on their signed-in routes.
   return [...auth.routers];

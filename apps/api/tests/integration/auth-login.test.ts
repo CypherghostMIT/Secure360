@@ -86,6 +86,8 @@ beforeAll(async () => {
     audit: createAuditRecorder(runTenant, logger),
     sessionVersionCache: { write: () => Promise.resolve() },
     sessionState: { read: () => Promise.resolve('unavailable' as const) },
+    denyList: { deny: () => Promise.resolve() },
+    commonPasswords: { isCommon: () => false },
   });
   http = createApp({ trustProxy: 0 }, { logger, routers: auth.routers });
 });

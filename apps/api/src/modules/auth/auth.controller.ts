@@ -1,27 +1,17 @@
-import type { LoginResponseSchema, SessionResponseSchema } from '@secure360/shared';
+import type { LoginResponseSchema } from '@secure360/shared';
 import type { Request, RequestHandler, Response } from 'express';
 import { unauthenticated } from '../../http/app-error';
 import { extractBearerToken } from '../../http/authenticate';
 import { toSuccessEnvelope } from '../../http/respond';
 import { validatedOf } from '../../http/validate';
-import { toLoginResponse, toSessionResponse } from './auth.dto';
+import { toLoginResponse } from './auth.dto';
 import { loginSchemas, refreshSchemas, verifyTwoFactorSchemas } from './auth.schema';
-import { metaOf, noStore } from './auth.http';
-import type { AuthService, IssuedSession, LoginResult } from './auth.service';
-import {
-  clearRefreshCookie,
-  isWebClient,
-  readRefreshCookie,
-  setRefreshCookie,
-} from './refresh-cookie';
+import { deliverSession, metaOf, noStore } from './auth.http';
+import type { AuthService, LoginResult } from './auth.service';
+import { clearRefreshCookie, isWebClient, readRefreshCookie } from './refresh-cookie';
 import type { RefreshService } from './refresh.service';
 
 /** Mobile keeps the refresh token from the body (SecureStore); the web gets it as a cookie only. */
-function deliverSession(res: Response, session: IssuedSession, isWeb: boolean): void {
-  if (isWeb) setRefreshCookie(res, session.refreshToken);
-  const data = toSessionResponse(session, { isRefreshTokenInBody: !isWeb });
-  noStore(res).json(toSuccessEnvelope<typeof SessionResponseSchema>(data));
-}
 
 function deliverLogin(req: Request, res: Response, result: LoginResult): void {
   if (result.kind === 'session') return deliverSession(res, result.session, isWebClient(req));
