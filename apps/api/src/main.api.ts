@@ -6,7 +6,7 @@ import type { AppConfig } from './config';
 import { warmUpPasswordHashing } from './platform/crypto';
 import { createAuthModule } from './modules/auth';
 import { createAuditRecorder } from './platform/audit';
-import { createSessionVersionCache } from './platform/auth';
+import { createSessionVersionCache, RedisSessionStateReader } from './platform/auth';
 import { MemoryRateLimitStore } from './platform/cache/memory-store';
 import { createRedisConnection, type RedisConnection } from './platform/cache/redis';
 import { RateLimiter } from './platform/cache/rate-limiter';
@@ -88,9 +88,10 @@ function createRouters(config: AppConfig, redis: RedisConnection, db: DbClient, 
     rateLimitHmacKey: config.rateLimitHmacKey,
     audit: createAuditRecorder(runTenant, logger),
     sessionVersionCache: createSessionVersionCache(redis.client, logger),
+    sessionState: new RedisSessionStateReader(redis.client, logger),
   });
-  // auth.loadSessionVersion goes to createAuthenticate() with the first authenticated routes (task 13).
-  return [auth.router];
+  // Later modules mount auth.authenticate and auth.userRateLimit on their signed-in routes.
+  return [...auth.routers];
 }
 
 function main(): void {

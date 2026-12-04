@@ -49,6 +49,19 @@ export const ChangePasswordInputSchema = z
   })
   .strict();
 
+// 2FA enrolment (L2 Table 6: /users/me/2fa/setup, /users/me/enable-2fa, /users/me/disable-2fa).
+export const EnableTwoFactorInputSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/),
+  })
+  .strict();
+
+// Disabling 2FA lowers the account's protection: the current password confirms it is the owner, not a stolen token.
+export const DisableTwoFactorInputSchema = z.object({ password: ExistingPasswordSchema }).strict();
+
 // Responses (L2 §8.2, Figure F13). Tokens are opaque to clients: they are stored, sent back, never decoded.
 
 /** A complete session. The web dashboard receives refreshToken as an HttpOnly cookie instead (task 13). */
@@ -72,3 +85,17 @@ export const MfaChallengeResponseSchema = z
   .strict();
 
 export const LoginResponseSchema = z.union([SessionResponseSchema, MfaChallengeResponseSchema]);
+
+/**
+ * Shown once (L2 §8.2): the client draws the QR code from otpauthUri and shows the secret for manual entry. 2FA is
+ * not on until enable-2fa confirms a code from the authenticator app.
+ */
+export const TwoFactorSetupResponseSchema = z
+  .object({
+    secret: z.string().regex(/^[A-Z2-7]+$/),
+    otpauthUri: z.string().startsWith('otpauth://totp/'),
+  })
+  .strict();
+
+/** Answer of enable-2fa and disable-2fa: the account's 2FA state after the change. */
+export const TwoFactorStatusResponseSchema = z.object({ is2faEnabled: z.boolean() }).strict();

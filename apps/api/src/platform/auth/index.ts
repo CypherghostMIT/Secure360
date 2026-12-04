@@ -27,4 +27,4 @@ export {
   type EvalClient,
   type SessionVersionCache,
 } from './session-version-cache';
-export { TOTP_PERIOD_SECONDS, verifyTotpCode } from './totp';
+export { createTotpEnrolment, TOTP_PERIOD_SECONDS, verifyTotpCode } from './totp';

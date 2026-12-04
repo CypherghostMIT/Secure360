@@ -42,6 +42,15 @@ export const RATE_LIMIT_POLICIES = {
     blockSeconds: 15 * 60,
     onExceed: 'lock',
   },
+  // Current-password confirmations by a signed-in user (disable-2fa, change-password), per user: a stolen access
+  // token must not become a password oracle. Separate from login.failed, so the thief cannot lock the owner out.
+  passwordConfirmFailed: {
+    name: 'password.confirm_failed',
+    limit: 5,
+    windowSeconds: 15 * 60,
+    blockSeconds: 15 * 60,
+    onExceed: 'lock',
+  },
   // An MFA token opens one session only (BUILD_CHECKLIST, task 11): consumed by jti on success, for its 5-minute life.
   mfaTokenUsed: { name: 'mfa.used', limit: 1, windowSeconds: 5 * 60, onExceed: 'lock' },
   passwordForgot: { name: 'password.forgot', limit: 3, windowSeconds: 60 * 60, onExceed: 'flag' },

@@ -6,7 +6,8 @@ import { toSuccessEnvelope } from '../../http/respond';
 import { validatedOf } from '../../http/validate';
 import { toLoginResponse, toSessionResponse } from './auth.dto';
 import { loginSchemas, refreshSchemas, verifyTwoFactorSchemas } from './auth.schema';
-import type { AuthService, IssuedSession, LoginResult, RequestMeta } from './auth.service';
+import { metaOf, noStore } from './auth.http';
+import type { AuthService, IssuedSession, LoginResult } from './auth.service';
 import {
   clearRefreshCookie,
   isWebClient,
@@ -14,14 +15,6 @@ import {
   setRefreshCookie,
 } from './refresh-cookie';
 import type { RefreshService } from './refresh.service';
-
-const metaOf = (req: Request): RequestMeta => ({
-  requestId: req.context?.requestId ?? 'unknown',
-  ...(req.ip !== undefined && { ip: req.ip }),
-});
-
-// Responses that carry tokens must never be stored by a cache or a proxy (RFC 6749 §5.1).
-const noStore = (res: Response): Response => res.set('Cache-Control', 'no-store');
 
 /** Mobile keeps the refresh token from the body (SecureStore); the web gets it as a cookie only. */
 function deliverSession(res: Response, session: IssuedSession, isWeb: boolean): void {
