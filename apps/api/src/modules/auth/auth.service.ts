@@ -98,7 +98,7 @@ export class AuthService {
         mfaToken: signMfaToken(this.deps.jwtKeyring, user.id, this.now()).token,
       };
     }
-    return { kind: 'session', session: await this.issueSession(user, meta, 'auth.login.success') };
+    return { kind: 'session', session: await this.openSession(user, meta, 'auth.login.success') };
   }
 
   async verifyTwoFactor(mfaToken: string, code: string, meta: RequestMeta): Promise<IssuedSession> {
@@ -119,7 +119,7 @@ export class AuthService {
     // The database has the last word on replay: two concurrent requests with one code cannot both pass.
     if (!(await repo.acceptTotpStep(user.id, step))) return this.failTwoFactor(user, meta);
     await limiter.reset(mfaFailed, user.id);
-    return this.issueSession(user, meta, 'auth.mfa.success');
+    return this.openSession(user, meta, 'auth.mfa.success');
   }
 
   /** authenticate's cache-miss loader (task 11): the caller's own row through RLS, written back to the cache. */
@@ -182,7 +182,8 @@ export class AuthService {
     );
   }
 
-  private async issueSession(
+  /** A new session (new refresh family) for a user who just proved who they are; also used by change-password. */
+  async openSession(
     user: LoginUserRecord,
     meta: RequestMeta,
     action: string,

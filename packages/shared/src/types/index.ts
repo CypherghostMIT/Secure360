@@ -23,6 +23,7 @@ import type {
   DisableTwoFactorInputSchema,
   TwoFactorSetupResponseSchema,
   TwoFactorStatusResponseSchema,
+  AcknowledgedResponseSchema,
 } from '../schemas/auth.schema.js';
 import type {
   CursorPaginationQuerySchema,
@@ -73,6 +74,7 @@ export type EnableTwoFactorInput = z.infer<typeof EnableTwoFactorInputSchema>;
 export type DisableTwoFactorInput = z.infer<typeof DisableTwoFactorInputSchema>;
 export type TwoFactorSetupResponse = z.infer<typeof TwoFactorSetupResponseSchema>;
 export type TwoFactorStatusResponse = z.infer<typeof TwoFactorStatusResponseSchema>;
+export type AcknowledgedResponse = z.infer<typeof AcknowledgedResponseSchema>;
 export type RefreshInput = z.infer<typeof RefreshInputSchema>;
 export type ForgotPasswordInput = z.infer<typeof ForgotPasswordInputSchema>;
 export type ResetPasswordInput = z.infer<typeof ResetPasswordInputSchema>;

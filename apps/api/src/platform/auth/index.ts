@@ -28,3 +28,5 @@ export {
   type SessionVersionCache,
 } from './session-version-cache';
 export { createTotpEnrolment, TOTP_PERIOD_SECONDS, verifyTotpCode } from './totp';
+export { createDenyList, type DenyList, type SetExClient } from './deny-list';
+export { type CommonPasswordList, loadCommonPasswords } from './common-passwords';

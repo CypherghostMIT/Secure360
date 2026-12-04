@@ -99,3 +99,12 @@ export const TwoFactorSetupResponseSchema = z
 
 /** Answer of enable-2fa and disable-2fa: the account's 2FA state after the change. */
 export const TwoFactorStatusResponseSchema = z.object({ is2faEnabled: z.boolean() }).strict();
+
+/**
+ * Answer of forgot-password, reset-password and logout: nothing to return. forgot-password answers this whether or
+ * not the e-mail belongs to an account (L2 Table 5: same generic response).
+ */
+export const AcknowledgedResponseSchema = z.object({}).strict();
+
+// Body of logout: the same token sources as refresh (mobile body, web cookie).
+export const LogoutInputSchema = RefreshInputSchema;
