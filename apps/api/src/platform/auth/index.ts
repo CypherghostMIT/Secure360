@@ -22,3 +22,9 @@ export {
   type MfaTokenClaims,
   MFA_TOKEN_TTL_SECONDS,
 } from './token-claims';
+export {
+  createSessionVersionCache,
+  type EvalClient,
+  type SessionVersionCache,
+} from './session-version-cache';
+export { TOTP_PERIOD_SECONDS, verifyTotpCode } from './totp';

@@ -48,3 +48,27 @@ export const ChangePasswordInputSchema = z
     newPassword: PasswordSchema,
   })
   .strict();
+
+// Responses (L2 §8.2, Figure F13). Tokens are opaque to clients: they are stored, sent back, never decoded.
+
+/** A complete session. The web dashboard receives refreshToken as an HttpOnly cookie instead (task 13). */
+export const SessionResponseSchema = z
+  .object({
+    accessToken: z.string().min(1),
+    refreshToken: OpaqueTokenSchema.optional(),
+    // Seconds until the access token expires, so the client can refresh ahead of time.
+    expiresIn: z.int().positive(),
+    // First login with a password set by an ADMIN: the client must open the change-password screen.
+    mustChangePassword: z.boolean(),
+  })
+  .strict();
+
+/** Password accepted, 2FA enabled: the 5-minute MFA token goes in the Authorization header of verify-2fa. */
+export const MfaChallengeResponseSchema = z
+  .object({
+    mfaRequired: z.literal(true),
+    mfaToken: z.string().min(1),
+  })
+  .strict();
+
+export const LoginResponseSchema = z.union([SessionResponseSchema, MfaChallengeResponseSchema]);

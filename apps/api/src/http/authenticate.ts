@@ -63,13 +63,25 @@ function countAuthorizationHeaders(req: Request): number {
   return count;
 }
 
-function readBearerToken(req: Request): string {
-  if (countAuthorizationHeaders(req) > 1) throw new AuthFailure('multiple_headers');
+export type BearerResult =
+  { readonly token: string } | { readonly failure: 'missing' | 'multiple_headers' | 'bad_scheme' };
+
+/**
+ * The Bearer token of the request, or why there is none usable. Shared with verify-2fa, whose MFA token travels the
+ * same way (L2 §8.2).
+ */
+export function extractBearerToken(req: Request): BearerResult {
+  if (countAuthorizationHeaders(req) > 1) return { failure: 'multiple_headers' };
   const header = req.get('authorization');
-  if (header === undefined || header === '') throw new AuthFailure('missing');
-  const match = BEARER.exec(header);
-  if (match?.[1] === undefined) throw new AuthFailure('bad_scheme');
-  return match[1];
+  if (header === undefined || header === '') return { failure: 'missing' };
+  const token = BEARER.exec(header)?.[1];
+  return token === undefined ? { failure: 'bad_scheme' } : { token };
+}
+
+function readBearerToken(req: Request): string {
+  const result = extractBearerToken(req);
+  if ('failure' in result) throw new AuthFailure(result.failure);
+  return result.token;
 }
 
 async function checkSession(

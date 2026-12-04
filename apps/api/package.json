@@ -14,8 +14,8 @@
     "pretypecheck": "npm run build -w @secure360/shared && npm run db:generate",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p prisma/tsconfig.json",
     "pretest": "npm run build -w @secure360/shared && npm run db:generate",
-    "test": "jest",
-    "test:coverage": "jest --coverage",
+    "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning ../../node_modules/jest/bin/jest.js",
+    "test:coverage": "node --experimental-vm-modules --disable-warning=ExperimentalWarning ../../node_modules/jest/bin/jest.js --coverage",
     "test:integration": "node --experimental-vm-modules --disable-warning=ExperimentalWarning ../../node_modules/jest/bin/jest.js -c jest.integration.config.cjs --runInBand",
     "pretest:integration": "npm run build -w @secure360/shared && npm run db:generate",
     "db:generate": "prisma generate",
@@ -34,6 +34,7 @@
     "helmet": "8.3.0",
     "ioredis": "6.0.0",
     "jsonwebtoken": "9.0.3",
+    "otplib": "13.6.0",
     "pino": "10.4.0",
     "zod": "4.6.7"
   },

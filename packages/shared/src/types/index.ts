@@ -13,6 +13,9 @@ import type {
   ChangePasswordInputSchema,
   ForgotPasswordInputSchema,
   LoginInputSchema,
+  LoginResponseSchema,
+  MfaChallengeResponseSchema,
+  SessionResponseSchema,
   RefreshInputSchema,
   ResetPasswordInputSchema,
   VerifyTotpInputSchema,
@@ -66,6 +69,9 @@ export type RefreshInput = z.infer<typeof RefreshInputSchema>;
 export type ForgotPasswordInput = z.infer<typeof ForgotPasswordInputSchema>;
 export type ResetPasswordInput = z.infer<typeof ResetPasswordInputSchema>;
 export type ChangePasswordInput = z.infer<typeof ChangePasswordInputSchema>;
+export type SessionResponse = z.infer<typeof SessionResponseSchema>;
+export type MfaChallengeResponse = z.infer<typeof MfaChallengeResponseSchema>;
+export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 
 export type UuidParams = z.infer<typeof UuidParamsSchema>;
 export type CursorPaginationQuery = z.infer<typeof CursorPaginationQuerySchema>;
